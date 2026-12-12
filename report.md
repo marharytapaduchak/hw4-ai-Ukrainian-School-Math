@@ -9,57 +9,63 @@ date: 2026-12-12
 
 The goal of this homework was to improve the ability of small language models to solve Ukrainian school math problems. I worked with Gemma-3-4B-it and MamayLM-4B, compared different prompting strategies, and fine-tuned the better-performing model.
 
-For all experiments, I used the same validation split of 306 problems covering all 29 skills. I evaluated the models using exact-match accuracy and normalized their answers to the required format.
+For all experiments, I used the same validation split of 306 problems covering all 29 skills. I created this split using stratified sampling with seed 42. I evaluated the models using exact-match accuracy and normalized their answers to the required format.
 
 ## Baseline and prompting experiments
 
 I started with a simple chain-of-thought (CoT) prompt in Ukrainian. MamayLM performed slightly better than Gemma, but both models struggled with arithmetic, rounding, and fractions.
 
-I then experimented with seven prompting strategies, including zero-shot, few-shot CoT, program-of-thought, and self-consistency.
+I then experimented with seven prompting strategies (Table 1). For few-shot prompting, I used the model's own correct solutions to training problems as examples.
 
 The best strategy for both models was self-consistency with eight sampled solutions. Instead of relying on a single answer, I selected the most frequent answer across the samples. This improved MamayLM's validation accuracy from 87.58% to 95.10%.
 
-Few-shot prompting also improved the results. Tool use was less reliable: although it helped with some calculations, generated programs sometimes failed or returned answers in the wrong format.
+I also analyzed errors across different skills (Tables 4–6). For Gemma with greedy CoT, 35 wrong answers did not match known typical mistakes, while 11 did; with eight samples, the first number dropped to 13. The weakest skills were operations with decimals and powers of ten, division with remainder, LCM, multi-digit addition, and decimal subtraction (50–58%).
+
+Tool use fixed 26 answers but made 43 previously correct answers incorrect, and 29 programs failed to return an answer. Some programs returned the wrong answer format, such as 7/10 instead of 7 or 1422/25 instead of 56.88.
 
 Based on these results, I selected MamayLM for fine-tuning.
 
 ## Failed experiments
 
-During the experiments, I encountered two main problems.
+I encountered two main problems during the experiments.
 
-First, I tried running Gemma-based models in float16 on a T4 GPU. The model produced meaningless repeated text and solved none of the validation problems correctly. Switching to bfloat16 on an L4 GPU solved this problem.
+First, I tried running a Gemma-based model in float16 on a T4 GPU. The model produced meaningless repeated text and solved none of the 306 validation problems correctly. Switching to bfloat16 on an L4 GPU solved this problem.
 
-Second, I noticed that generation often continued after the final answer. I found a duplicated BOS token and missing explicit stopping conditions. Removing the duplicated token and adding stop token IDs significantly reduced generation time.
+Second, generation often continued after the final answer. I found a duplicated BOS token and missing explicit stopping conditions. Removing the duplicated token and adding stop token IDs significantly reduced generation time.
 
 Both unsuccessful experiments are preserved in separate notebooks.
 
 ## Fine-tuning
 
-To improve MamayLM further, I used Qwen3-4B as a teacher model. I generated four possible solutions for each training problem and kept solutions with correct final answers.
+I used Qwen3-4B as a teacher model to improve MamayLM. I generated four possible solutions for each training problem and kept solutions with correct final answers.
 
-For problems without a correct solution, I generated additional solutions using the available hints. In total, I collected 2,178 solutions covering 1,215 training problems. Validation and test problems were excluded from the training data.
+For unsolved problems, I generated additional solutions using hints and intermediate steps, but never the correct answer. In total, I collected 2,178 solutions covering 1,215 training problems. Validation and test problems were excluded from the training data.
 
-I fine-tuned MamayLM using QLoRA and Unsloth on a Kaggle T4 GPU. I used rank 16, a learning rate of 0.0002, and two training epochs. Training took approximately 36 minutes.
+I fine-tuned MamayLM using QLoRA and Unsloth on a Kaggle T4 GPU. I used rank 16, a learning rate of 0.0002, and two training epochs. Training took approximately 36 minutes (Table 3).
 
 After training, I published both the LoRA adapter and the merged model on Hugging Face.
 
 ## Final results
 
-Fine-tuning improved greedy validation accuracy from 87.58% to 96.08%. Combining the fine-tuned model with self-consistency increased it further to 97.06%.
+Fine-tuning improved greedy validation accuracy from 87.58% to 96.08%. Combining the fine-tuned model with self-consistency increased it further to 97.06%, compared with 95.10% for the best prompting strategy without fine-tuning.
 
-The final model achieved 98.13% on the Kaggle public leaderboard. It also answered 297 out of 306 validation problems correctly.
+The final model achieved 98.13% on the Kaggle public leaderboard and answered 297 out of 306 validation problems correctly (Table 2).
 
 Some difficulties remained, particularly with rounding, operations involving powers of ten, and GCD. Another limitation is that checking only the final answer during teacher data generation does not guarantee that every reasoning step is correct.
 
 ## Reproducibility
 
-The experiments can be reproduced using the notebooks in the `notebooks/` directory:
+The experiments can be reproduced by running notebooks 01–05 in order:
 
 1. `01_baseline_cot.ipynb` — prepare the validation split and evaluate the baseline models.
 2. `02_prompting_strategies.ipynb` — compare prompting strategies.
 3. `03_teacher_data_qwen3.ipynb` — generate training solutions.
 4. `04_lora_sft_kaggle.ipynb` — fine-tune MamayLM.
 5. `05_final_eval_finetuned.ipynb` — evaluate the final model and generate submissions.
+
+Table 7 lists the runtime and required inputs for each notebook. Failed runs are stored in `notebooks/failed/`.
+
+The `results/` directory contains validation IDs, experiment logs, per-skill accuracy, training metadata, and the final submission files.
 
 ### Published models
 
@@ -73,9 +79,7 @@ The experiments can be reproduced using the notebooks in the `notebooks/` direct
 
 ## Conclusion
 
-The experiments showed that both prompting strategies and fine-tuning can significantly improve a small language model. Self-consistency was the most effective inference strategy, while training on verified teacher solutions helped the model produce more accurate and shorter answers.
-
-Combining these two approaches gave the best overall result.
+Self-consistency was the most effective prompting strategy, while fine-tuning on verified teacher solutions improved accuracy and reduced answer length. Combining these two approaches gave the best overall result.
 
 ## References
 
@@ -111,7 +115,9 @@ Combining these two approaches gave the best overall result.
 | Fine-tuned MamayLM, greedy | 96.08% | 96.54% |
 | **Fine-tuned MamayLM, SC8** | **97.06%** | **98.13%** |
 
-\* Kaggle scores from earlier baseline runs using the same CoT prompt.
+Kaggle scores from earlier baseline runs using the same CoT prompt.
+Qwen3-4B is included for reference only. It was used
+to generate training solutions, not to produce Kaggle submissions.
 
 ### Table 3. Fine-tuning configuration
 
@@ -168,12 +174,12 @@ The other 15 skills: 100% for Gemma CoT and for both fine-tuned variants. Gemma 
 | Answers fixed by PoT (CoT wrong, PoT right) | 26 |
 | Answers broken by PoT (CoT right, PoT wrong) | 43 |
 | Programs that crashed | 29 of 306 |
-| Fixed: 54416 : 8 | CoT 6801.75 → PoT 6802 |
-| Fixed: LCM of 15 and 10 | CoT 5 → PoT 30 |
-| Fixed: GCD of 112 and 42 | CoT 20 → PoT 14 |
-| Broken: numerator of 140/200 reduced | CoT 7 → PoT 7/10 |
-| Broken: 5,688 × 10 | CoT 56.88 → PoT 1422/25 |
-| Broken: height from volume 240 and base 30 | CoT 8 → PoT crashed |
+| Fixed: 54416 : 8 | CoT 6801.75 -> PoT 6802 |
+| Fixed: LCM of 15 and 10 | CoT 5 -> PoT 30 |
+| Fixed: GCD of 112 and 42 | CoT 20 -> PoT 14 |
+| Broken: numerator of 140/200 reduced | CoT 7 -> PoT 7/10 |
+| Broken: 5,688 × 10 | CoT 56.88 -> PoT 1422/25 |
+| Broken: height from volume 240 and base 30 | CoT 8 -> PoT crashed |
 
 ### Table 7. How to run
 
