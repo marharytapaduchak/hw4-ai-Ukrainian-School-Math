@@ -1,0 +1,34 @@
+time,model,prompt,backend,decoding,val_n,val_acc,no_answer,empty
+2026-12-07 19:53,MamayLM-Gemma-3-4B-IT-v1.0,cot_uk_v1,vllm-fp16-T4 (broken),greedy,306,0.0,306,0
+2026-12-07 20:15,MamayLM-Gemma-3-4B-IT-v1.0,cot_uk_v1,vllm-bf16,greedy,306,0.8693,0,0
+2026-12-07 20:28,gemma-3-4b-it,cot_uk_v1,vllm-bf16,greedy,306,0.8464,0,0
+2026-12-08 11:44,MamayLM-Gemma-3-4B-IT-v1.0,zero_shot,vllm-bf16,greedy,306,0.7157,0,0
+2026-12-08 11:50,MamayLM-Gemma-3-4B-IT-v1.0,cot,vllm-bf16,greedy,306,0.8725,0,0
+2026-12-08 11:57,MamayLM-Gemma-3-4B-IT-v1.0,fewshot_cot,vllm-bf16,greedy,306,0.7026,0,0
+2026-12-08 12:02,MamayLM-Gemma-3-4B-IT-v1.0,pot,vllm-bf16,greedy,306,0.1961,232,0
+2026-12-08 12:02,MamayLM-Gemma-3-4B-IT-v1.0,pot+cot_fallback,vllm-bf16,greedy,306,0.8529,0,0
+2026-12-08 12:44,MamayLM-Gemma-3-4B-IT-v1.0,cot_sc8,vllm-bf16,sample T=0.7 n=8 vote,306,0.9542,0,0
+2026-12-08 13:11,MamayLM-Gemma-3-4B-IT-v1.0,pot_sc5,vllm-bf16,sample T=0.7 n=5 vote,306,0.9052,0,0
+2026-12-08 13:19,gemma-3-4b-it,zero_shot,vllm-bf16,greedy,306,0.6765,0,0
+2026-12-08 13:24,gemma-3-4b-it,cot,vllm-bf16,greedy,306,0.8464,0,0
+2026-12-08 13:31,gemma-3-4b-it,fewshot_cot,vllm-bf16,greedy,306,0.8758,0,0
+2026-12-08 13:36,gemma-3-4b-it,pot,vllm-bf16,greedy,306,0.7484,38,0
+2026-12-08 13:36,gemma-3-4b-it,pot+cot_fallback,vllm-bf16,greedy,306,0.8595,0,0
+2026-12-08 14:19,gemma-3-4b-it,cot_sc8,vllm-bf16,sample T=0.7 n=8 vote,306,0.9379,0,0
+2026-12-08 14:45,gemma-3-4b-it,pot_sc5,vllm-bf16,sample T=0.7 n=5 vote,306,0.8431,0,0
+2026-12-08 19:20,MamayLM-Gemma-3-4B-IT-v1.0,zero_shot,vllm-bf16-stop,greedy,306,0.7222,0,0
+2026-12-08 19:21,MamayLM-Gemma-3-4B-IT-v1.0,cot,vllm-bf16-stop,greedy,306,0.8758,0,0
+2026-12-08 19:22,MamayLM-Gemma-3-4B-IT-v1.0,fewshot_cot,vllm-bf16-stop,greedy,306,0.9183,0,0
+2026-12-08 19:23,MamayLM-Gemma-3-4B-IT-v1.0,pot,vllm-bf16-stop,greedy,306,0.1667,248,0
+2026-12-08 19:23,MamayLM-Gemma-3-4B-IT-v1.0,pot+cot_fallback,vllm-bf16-stop,greedy,306,0.8856,0,0
+2026-12-08 19:27,MamayLM-Gemma-3-4B-IT-v1.0,cot_sc8,vllm-bf16-stop,sample T=0.7 n=8 vote,306,0.951,0,0
+2026-12-08 19:30,MamayLM-Gemma-3-4B-IT-v1.0,pot_sc5,vllm-bf16-stop,sample T=0.7 n=5 vote,306,0.8922,0,0
+2026-12-08 19:38,gemma-3-4b-it,zero_shot,vllm-bf16-stop,greedy,306,0.6961,0,0
+2026-12-08 19:39,gemma-3-4b-it,cot,vllm-bf16-stop,greedy,306,0.8497,0,0
+2026-12-08 19:40,gemma-3-4b-it,fewshot_cot,vllm-bf16-stop,greedy,306,0.9346,0,0
+2026-12-08 19:40,gemma-3-4b-it,pot,vllm-bf16-stop,greedy,306,0.7941,29,0
+2026-12-08 19:40,gemma-3-4b-it,pot+cot_fallback,vllm-bf16-stop,greedy,306,0.8725,0,0
+2026-12-08 19:45,gemma-3-4b-it,cot_sc8,vllm-bf16-stop,sample T=0.7 n=8 vote,306,0.9379,0,0
+2026-12-08 19:47,gemma-3-4b-it,pot_sc5,vllm-bf16-stop,sample T=0.7 n=5 vote,306,0.8987,0,0
+2026-12-09 11:40,MamayLM-4B-grade5-math-uk-merged,cot,vllm-bf16-stop,greedy,306,0.9608,0,0
+2026-12-09 11:42,MamayLM-4B-grade5-math-uk-merged,cot_sc8,vllm-bf16-stop,sample T=0.7 n=8 vote,306,0.9706,0,0

@@ -1,0 +1,24 @@
+{
+ "teacher": "Qwen/Qwen3-4B",
+ "teacher_mode": "non-thinking (enable_thinking=False)",
+ "teacher_val_acc_greedy": 0.9477124183006536,
+ "source_problems": "train.csv minus the fixed validation split (val_ids.csv)",
+ "n_train_problems": 1220,
+ "problems_covered": 1215,
+ "n_examples": 2178,
+ "sampling": {
+  "n": 4,
+  "temperature": 0.7,
+  "top_p": 0.8,
+  "top_k": 20,
+  "max_tokens": 1024
+ },
+ "filter": "final answer == reference; not truncated; Ukrainian; no CJK/<think>; answer line canonicalized; <=2 distinct per problem, prefer no LaTeX and shorter",
+ "rescue_pass": "unsolved problems re-sampled with train hints + intermediate steps (never the answer)",
+ "pass1_rejections": {
+  "wrong answer": 178,
+  "format/language": 1
+ },
+ "rescued_with_hints": 15,
+ "created": "2026-12-08 20:04"
+}
