@@ -1,4 +1,3 @@
-
 ---
 title: Homework 4 — Ukrainian School Math
 author: Marharyta Paduchak
@@ -83,6 +82,9 @@ Combining these two approaches gave the best overall result.
 - [Unsloth](https://github.com/unslothai/unsloth)
 - [vLLM](https://github.com/vllm-project/vllm)
 - [Qwen3-4B](https://huggingface.co/Qwen/Qwen3-4B)
+- Wang et al. — Self-Consistency Improves Chain of Thought Reasoning in Language Models (2022).
+- Chen et al. — Program of Thoughts Prompting (2022).
+- Zhang et al. — Automatic Chain of Thought Prompting (2022).
 
 ## Appendix
 
@@ -126,3 +128,62 @@ Combining these two approaches gave the best overall result.
 | Effective batch size | 16 |
 | Training time | 36 minutes |
 | GPU | NVIDIA T4 |
+
+### Table 4. Accuracy per skill (validation, %), skills below 100% for at least one model
+
+| Skill | n | Gemma CoT | Gemma few-shot | Gemma PoT | Gemma SC8 | Fine-tuned CoT | Fine-tuned SC8 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| D-MUL10 · decimals × / : 10, 100, 1000 | 12 | 50 | 67 | 50 | 67 | 67 | 67 |
+| N-DIVREM · division with remainder | 12 | 50 | 92 | 50 | 92 | 100 | 100 |
+| N-LCM · least common multiple | 9 | 56 | 100 | 100 | 67 | 100 | 100 |
+| N-ADD-MULTI · multi-digit addition | 12 | 58 | 92 | 100 | 100 | 92 | 92 |
+| D-SUB · decimal subtraction | 12 | 58 | 100 | 25 | 100 | 100 | 100 |
+| U-MASS · units of mass | 11 | 64 | 73 | 64 | 73 | 100 | 100 |
+| N-ROUND · rounding | 12 | 67 | 100 | 50 | 67 | 67 | 75 |
+| N-SUB-MULTI · multi-digit subtraction | 12 | 67 | 67 | 100 | 100 | 100 | 100 |
+| D-ADD · decimal addition | 11 | 73 | 82 | 82 | 91 | 100 | 100 |
+| F-REDUCE · reducing fractions | 11 | 82 | 82 | 55 | 82 | 91 | 100 |
+| N-GCD · greatest common divisor | 10 | 90 | 100 | 70 | 90 | 90 | 90 |
+| N-MUL-MULTI · multi-digit multiplication | 12 | 92 | 100 | 100 | 100 | 100 | 100 |
+| N-DIV-MULTI · multi-digit division | 12 | 92 | 100 | 100 | 100 | 100 | 100 |
+| P-PCT · percentages | 12 | 100 | 100 | 75 | 100 | 92 | 100 |
+
+The other 15 skills: 100% for Gemma CoT and for both fine-tuned variants. Gemma columns: `notebooks/02_prompting_strategies.ipynb`; fine-tuned MamayLM: `notebooks/05_final_eval_finetuned.ipynb`.
+
+### Table 5. Error types (validation, number of problems out of 306)
+
+| Outcome | Gemma zero-shot | Gemma CoT | Gemma few-shot | Gemma PoT | Gemma PoT + fallback | Gemma SC8 | Gemma PoT SC5 | Fine-tuned CoT | Fine-tuned SC8 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Correct | 213 | 260 | 286 | 243 | 267 | 287 | 275 | 294 | 297 |
+| Other wrong | 87 | 35 | 17 | 31 | 36 | 13 | 27 | 10 | 6 |
+| Typical error | 6 | 11 | 3 | 3 | 3 | 6 | 4 | 2 | 3 |
+| No answer | 0 | 0 | 0 | 29 | 0 | 0 | 0 | 0 | 0 |
+
+*Typical error* = the wrong answer is one of the answers listed in the problem's `typical_errors`. *No answer* = the generated program crashed or printed no number.
+
+### Table 6. Tool use (PoT) compared with CoT, Gemma
+
+| | Count / example |
+|---|---|
+| Answers fixed by PoT (CoT wrong, PoT right) | 26 |
+| Answers broken by PoT (CoT right, PoT wrong) | 43 |
+| Programs that crashed | 29 of 306 |
+| Fixed: 54416 : 8 | CoT 6801.75 → PoT 6802 |
+| Fixed: LCM of 15 and 10 | CoT 5 → PoT 30 |
+| Fixed: GCD of 112 and 42 | CoT 20 → PoT 14 |
+| Broken: numerator of 140/200 reduced | CoT 7 → PoT 7/10 |
+| Broken: 5,688 × 10 | CoT 56.88 → PoT 1422/25 |
+| Broken: height from volume 240 and base 30 | CoT 8 → PoT crashed |
+
+### Table 7. How to run
+
+| Step | Runtime | Needs | Produces |
+|---|---|---|---|
+| `01_baseline_cot.ipynb` | Colab, L4 GPU (bfloat16) | Drive folder `MyDrive/ucu_hw4/data/` with `train.csv`, `test.csv`, `sample_submission.csv`; Colab secret `HF_TOKEN` with the Gemma licence accepted | `val_ids.csv`, baseline predictions |
+| `02_prompting_strategies.ipynb` | Colab, L4 | `val_ids.csv`; run once with `MODEL_NAME` = Gemma, once with MamayLM | `results_log.csv`, per-skill tables, raw outputs |
+| `03_teacher_data_qwen3.ipynb` | Colab, L4 | `val_ids.csv` | `sft_train_qwen3.jsonl`, `sft_meta.json` |
+| `04_lora_sft_kaggle.ipynb` | Kaggle, T4, Internet on | Kaggle dataset with `sft_train_qwen3.jsonl`, `sft_meta.json`, `val_ids.csv`; competition data (`train.csv`); Kaggle secret `HF_TOKEN` with write access | LoRA adapter and merged model on Hugging Face, `ft_result.json` |
+| `05_final_eval_finetuned.ipynb` | Colab, L4 | merged model from Hugging Face; `STRATEGIES = ["cot", "cot_sc8"]`; `TEST_STRATEGY = "cot_sc8"` for the test run | the two submission files |
+| Final model inference | vLLM, `dtype="bfloat16"` | prompt starting with a single `<bos>`; `stop_token_ids=[1, 106]`; 8 samples at T = 0.7 with majority vote | answers in the canonical format |
+
+Failed runs are kept in `notebooks/failed/`: `01b_failed_fp16_on_T4.ipynb` and `02b_failed_no_stop_tokens.ipynb`.
